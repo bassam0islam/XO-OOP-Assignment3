@@ -1,0 +1,59 @@
+#include "BoardGame_Framework.h"
+#include "Numerical_Game.h"
+#include "Memory_Game.h"
+#include "XO_Game.h"
+#include <iostream>
+#include <limits>
+
+void play_xo() {
+    auto ui = std::make_shared<XOConsoleUI>();
+    auto board = std::make_shared<XOBoard>();
+    auto players = ui->setup_players();
+    bgf::GameEngine<char> game(board, players, ui);
+    game.run();
+}
+
+void play_numerical() {
+    auto ui = std::make_shared<NumericalConsoleUI>();
+    auto board = std::make_shared<NumericalBoard>();
+    auto players = ui->setup_players();
+    bgf::GameEngine<int> game(board, players, ui);
+    game.run();
+}
+
+void play_memory() {
+    auto ui = std::make_shared<MemoryConsoleUI>();
+    auto board = std::make_shared<MemoryBoard>();
+    auto players = ui->setup_players();
+    bgf::GameEngine<char> game(board, players, ui);
+    game.run();
+}
+
+int main() {
+    while (true) {
+        std::cout << "\n==============================\n"
+                  << "       FCAI Board Games\n"
+                  << "==============================\n"
+                  << "1. classic X-O (3x3)\n"
+                  << "2. numerical Tic-Tac-Toe\n"
+                  << "3. memory Tic-Tac-Toe\n"
+                  << "0. exit\n"
+                  << "Choose a game: ";
+
+        int choice;
+        if (!(std::cin >> choice)) {
+            std::cin.clear();
+            std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+            std::cout << "please enter a number from 0 to 3\n";
+            continue;
+        }
+
+        switch (choice) {
+        case 0: return 0;
+        case 1: play_xo(); break;
+        case 2: play_numerical(); break;
+        case 3: play_memory(); break;
+        default: std::cout << "invalid choice try again\n"; break;
+        }
+    }
+}
