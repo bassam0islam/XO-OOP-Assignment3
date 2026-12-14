@@ -10,6 +10,10 @@
 #include <optional>
 #include <string>
 #include "SUS_Game.h"
+#include "Misere_Game.h"
+#include "Diamond_Game.h"
+#include "FourByFour_Game.h"
+#include "Pyramid_Game.h"
 
 class FiveFiveConsoleUI : public bgf::ConsoleUI<char>{
 public:
@@ -163,6 +167,39 @@ void play_sus(){
     bgf::GameEngine<char> game(board, players, ui);
     game.run();
 }
+
+void play_misere(){
+    auto ui = std::make_shared<MisereConsoleUI>();
+    auto board = std::make_shared<MisereBoard>();
+    auto players = ui->setup_players();
+    bgf::GameEngine<char> game(board, players, ui);
+    game.run();
+}
+
+void play_diamond(){
+    auto ui = std::make_shared<DiamondConsoleUI>();
+    auto board = std::make_shared<DiamondBoard>();
+    auto players = ui->setup_players();
+    bgf::GameEngine<char> game(board, players, ui);
+    game.run();
+}
+
+void play_four_by_four(){
+    auto ui = std::make_shared<FourByFourConsoleUI>();
+    auto board = std::make_shared<FourByFourBoard>();
+    auto players = ui->setup_players();
+    bgf::GameEngine<char> game(board, players, ui);
+    game.run();
+}
+
+void play_pyramid(){
+    auto ui = std::make_shared<PyramidConsoleUI>();
+    auto board = std::make_shared<PyramidBoard>();
+    auto players = ui->setup_players();
+    bgf::GameEngine<char> game(board, players, ui);
+    game.run();
+}
+
 int main(){
     while(true){
         std::cout << "\n==============================\n"
@@ -173,6 +210,10 @@ int main(){
                   << "3. memory Tic-Tac-Toe\n"
                   << "4. 5x5 Tic-Tac-Toe\n"
                   << "5. SUS\n"
+                  << "6. Misere Tic-Tac-Toe (#5)\n"
+                  << "7. Diamond Tic-Tac-Toe (#6)\n"
+                  << "8. 4x4 Tic-Tac-Toe (#7)\n"
+                  << "9. Pyramid Tic-Tac-Toe (#8)\n"
                   << "0. exit\n"
                   << "Choose a game: ";
 
@@ -180,7 +221,7 @@ int main(){
         if(!(std::cin >> choice)){
             std::cin.clear();
             std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-            std::cout << "please enter a number from 0 to 5\n";
+            std::cout << "please enter a number from 0 to 9\n";
             continue;
         }
 
@@ -191,6 +232,10 @@ int main(){
         case 3: play_memory(); break;
         case 4: play_five_by_five(); break;
         case 5: play_sus(); break;
+        case 6: play_misere(); break;
+        case 7: play_diamond(); break;
+        case 8: play_four_by_four(); break;
+        case 9: play_pyramid(); break;
         default: std::cout << "invalid choice try again\n"; break;
         }
     }
