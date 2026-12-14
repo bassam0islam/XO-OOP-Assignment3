@@ -61,6 +61,7 @@ public:
     }
 };
 
+
 class SUSConsoleUI : public bgf::ConsoleUI<char> {
 public:
     SUSConsoleUI() : bgf::ConsoleUI<char>() {}
@@ -95,13 +96,23 @@ public:
                   << " (" << player.get_symbol()
                   << "), row (0-2): ";
 
-        if (!(std::cin >> x))
+        if (!(std::cin >> x)) {
+            std::cin.clear();
+            std::cin.ignore(
+                std::numeric_limits<std::streamsize>::max(), '\n');
+            std::cout << "please enter a number\n";
             return std::nullopt;
+        }
 
         std::cout << "col (0-2): ";
 
-        if (!(std::cin >> y))
+        if (!(std::cin >> y)) {
+            std::cin.clear();
+            std::cin.ignore(
+                std::numeric_limits<std::streamsize>::max(), '\n');
+            std::cout << "please enter a number\n";
             return std::nullopt;
+        }
 
         if (x < 0 || x >= 3 || y < 0 || y >= 3) {
             std::cout << "coordinates must be from 0 to 2\n";
