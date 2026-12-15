@@ -14,6 +14,7 @@
 #include "Diamond_Game.h"
 #include "FourByFour_Game.h"
 #include "Pyramid_Game.h"
+#include "ConnectFour_Game.h"
 
 class FiveFiveConsoleUI : public bgf::ConsoleUI<char>{
 public:
@@ -126,7 +127,57 @@ public:
         return bgf::Move<char>(x, y, player.get_symbol());
     }
 };
+class ConnectFourConsoleUI : public bgf::ConsoleUI<char> {
+public:
+    ConnectFourConsoleUI() : bgf::ConsoleUI<char>() {}
 
+    std::array<std::shared_ptr<bgf::Player<char>>, 2>
+    setup_players() override {
+        std::string name1, name2;
+
+        char sym1 = 'X';
+        char sym2 = 'O';
+
+        std::cout << "enter player 1 (X) name: ";
+        std::cin >> name1;
+
+        std::cout << "enter player 2 (O) name: ";
+        std::cin >> name2;
+
+        return {
+            std::make_shared<bgf::Player<char>>(
+                name1, sym1, bgf::PlayerType::HUMAN),
+
+            std::make_shared<bgf::Player<char>>(
+                name2, sym2, bgf::PlayerType::HUMAN)
+        };
+    }
+
+    std::optional<bgf::Move<char>>
+    get_human_move(const bgf::Player<char>& player) override {
+        int col;
+
+        std::cout << player.get_name()
+                  << " (" << player.get_symbol()
+                  << "), choose column (0-6): ";
+
+        if (!(std::cin >> col)) {
+            std::cin.clear();
+            std::cin.ignore(
+                std::numeric_limits<std::streamsize>::max(), '\n');
+
+            std::cout << "please enter a number\n";
+            return std::nullopt;
+        }
+
+        if (col < 0 || col >= 7) {
+            std::cout << "column must be from 0 to 6\n";
+            return std::nullopt;
+        }
+
+        return bgf::Move<char>(0, col, player.get_symbol());
+    }
+};
 
 void play_xo(){
     auto ui = std::make_shared<XOConsoleUI>();
@@ -199,6 +250,14 @@ void play_pyramid(){
     bgf::GameEngine<char> game(board, players, ui);
     game.run();
 }
+void play_connect_four() {
+    auto ui = std::make_shared<ConnectFourConsoleUI>();
+    auto board = std::make_shared<bgf::ConnectFourBoard>('.');
+    auto players = ui->setup_players();
+
+    bgf::GameEngine<char> game(board, players, ui);
+    game.run();
+}
 
 int main(){
     while(true){
@@ -214,6 +273,7 @@ int main(){
                   << "7. Diamond Tic-Tac-Toe (#6)\n"
                   << "8. 4x4 Tic-Tac-Toe (#7)\n"
                   << "9. Pyramid Tic-Tac-Toe (#8)\n"
+                  << "10. Connect Four\n"
                   << "0. exit\n"
                   << "Choose a game: ";
 
@@ -221,7 +281,7 @@ int main(){
         if(!(std::cin >> choice)){
             std::cin.clear();
             std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-            std::cout << "please enter a number from 0 to 9\n";
+            std::cout << "please enter a number from 0 to 10\n";
             continue;
         }
 
@@ -236,6 +296,7 @@ int main(){
         case 7: play_diamond(); break;
         case 8: play_four_by_four(); break;
         case 9: play_pyramid(); break;
+        case 10:play_connect_four();break;
         default: std::cout << "invalid choice try again\n"; break;
         }
     }
