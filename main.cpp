@@ -1,5 +1,6 @@
-#include "BoardGame_Framework.h"
+﻿#include "BoardGame_Framework.h"
 #include "FiveByFive_Game.h"
+#include "WordTTT_Game.h"
 #include "Numerical_Game.h"
 #include "Memory_Game.h"
 #include "XO_Game.h"
@@ -259,6 +260,67 @@ void play_connect_four() {
     game.run();
 }
 
+class WordTTTConsoleUI : public bgf::ConsoleUI<char>{
+public:
+    WordTTTConsoleUI() : bgf::ConsoleUI<char>(){}
+
+    std::array<std::shared_ptr<bgf::Player<char>>, 2> setup_players() override{
+        std::string name1, name2;
+        std::cout << "enter player 1 name: ";
+        std::cin >> name1;
+        std::cout << "enter player 2 name: ";
+        std::cin >> name2;
+        return {
+            std::make_shared<bgf::Player<char>>(name1, 'A', bgf::PlayerType::HUMAN),
+            std::make_shared<bgf::Player<char>>(name2, 'B', bgf::PlayerType::HUMAN)
+        };
+    }
+
+    std::optional<bgf::Move<char>> get_human_move(const bgf::Player<char>& player) override{
+        int x = -1, y = -1;
+        std::string token;
+        std::cout << player.get_name() << ", row (0-2): ";
+        if(!(std::cin >> x)){
+            std::cin.clear();
+            std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+            std::cout << "coordinates must be from 0 to 2\n";
+            return std::nullopt;
+        }
+        std::cout << "col (0-2): ";
+        if(!(std::cin >> y)){
+            std::cin.clear();
+            std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+            std::cout << "coordinates must be from 0 to 2\n";
+            return std::nullopt;
+        }
+        if(x < 0 || x >= 3 || y < 0 || y >= 3){
+            std::cout << "coordinates must be from 0 to 2\n";
+            return std::nullopt;
+        }
+        std::cout << "letter (A-Z): ";
+        if(!(std::cin >> token) || token.size() != 1){
+            std::cin.clear();
+            std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+            std::cout << "please enter a single letter from A to Z\n";
+            return std::nullopt;
+        }
+        unsigned char uc = static_cast<unsigned char>(token[0]);
+        if(!std::isalpha(uc)){
+            std::cout << "please enter a single letter from A to Z\n";
+            return std::nullopt;
+        }
+        return bgf::Move<char>(x, y, static_cast<char>(std::toupper(uc)));
+    }
+};
+
+void play_word_ttt(){
+    auto ui = std::make_shared<WordTTTConsoleUI>();
+    auto board = std::make_shared<bgf::WordTTTBoard>('.', "dic.txt");
+    auto players = ui->setup_players();
+    bgf::GameEngine<char> game(board, players, ui);
+    game.run();
+}
+
 int main(){
     while(true){
         std::cout << "\n==============================\n"
@@ -274,6 +336,7 @@ int main(){
                   << "8. 4x4 Tic-Tac-Toe (#7)\n"
                   << "9. Pyramid Tic-Tac-Toe (#8)\n"
                   << "10. Connect Four\n"
+                  << "11. Word Tic-Tac-Toe\n"
                   << "0. exit\n"
                   << "Choose a game: ";
 
@@ -281,7 +344,7 @@ int main(){
         if(!(std::cin >> choice)){
             std::cin.clear();
             std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-            std::cout << "please enter a number from 0 to 10\n";
+            std::cout << "please enter a number from 0 to 11\n";
             continue;
         }
 
@@ -297,7 +360,11 @@ int main(){
         case 8: play_four_by_four(); break;
         case 9: play_pyramid(); break;
         case 10:play_connect_four();break;
+        case 11: play_word_ttt(); break;
         default: std::cout << "invalid choice try again\n"; break;
         }
     }
 }
+
+
+
