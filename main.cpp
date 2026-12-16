@@ -1,10 +1,11 @@
-﻿#include "BoardGame_Framework.h"
+#include "BoardGame_Framework.h"
 #include "FiveByFive_Game.h"
 #include "WordTTT_Game.h"
 #include "Numerical_Game.h"
 #include "Memory_Game.h"
 #include "XO_Game.h"
 #include <array>
+#include <cctype>
 #include <iostream>
 #include <limits>
 #include <memory>
@@ -16,6 +17,7 @@
 #include "FourByFour_Game.h"
 #include "Pyramid_Game.h"
 #include "ConnectFour_Game.h"
+#include "Infinity_Game.h"
 
 class FiveFiveConsoleUI : public bgf::ConsoleUI<char>{
 public:
@@ -321,6 +323,14 @@ void play_word_ttt(){
     game.run();
 }
 
+void play_infinity(){
+    auto ui = std::make_shared<InfinityConsoleUI>();
+    auto board = std::make_shared<InfinityBoard>();
+    auto players = ui->setup_players();
+    bgf::GameEngine<char> game(board, players, ui);
+    game.run();
+}
+
 int main(){
     while(true){
         std::cout << "\n==============================\n"
@@ -337,6 +347,7 @@ int main(){
                   << "9. Pyramid Tic-Tac-Toe (#8)\n"
                   << "10. Connect Four\n"
                   << "11. Word Tic-Tac-Toe\n"
+                  << "12. Infinity Tic-Tac-Toe\n"
                   << "0. exit\n"
                   << "Choose a game: ";
 
@@ -344,7 +355,7 @@ int main(){
         if(!(std::cin >> choice)){
             std::cin.clear();
             std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-            std::cout << "please enter a number from 0 to 11\n";
+            std::cout << "please enter a number from 0 to 12\n";
             continue;
         }
 
@@ -361,6 +372,7 @@ int main(){
         case 9: play_pyramid(); break;
         case 10:play_connect_four();break;
         case 11: play_word_ttt(); break;
+        case 12: play_infinity(); break;
         default: std::cout << "invalid choice try again\n"; break;
         }
     }
